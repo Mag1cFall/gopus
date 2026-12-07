@@ -14,6 +14,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
 )
 
 const headerSize = 64
@@ -55,24 +56,32 @@ type DecoderModelState struct {
 }
 
 var (
-	requiredDecoderControlCoreRecordNames = sortedRecordNames(
-		pitchDNNRequiredRecordNames,
-		plcRequiredRecordNames,
-		farganRequiredRecordNames,
-	)
-	requiredDecoderControlWithBWERecordNames = sortedRecordNames(
-		pitchDNNRequiredRecordNames,
-		plcRequiredRecordNames,
-		farganRequiredRecordNames,
-		osceLACERequiredRecordNames,
-		osceNoLACERequiredRecordNames,
-		osceBWERequiredRecordNames,
-	)
-	requiredEncoderControlRecordNames = sortedRecordNames(
-		pitchDNNRequiredRecordNames,
-		dredEncoderRequiredRecordNames,
-	)
-	requiredStandaloneDREDDecoderRecordNames = sortedRecordNames(dredDecoderRequiredRecordNames)
+	requiredDecoderControlCoreRecordNames = sync.OnceValue(func() []string {
+		return sortedRecordNames(
+			pitchDNNRequiredRecordNames,
+			plcRequiredRecordNames,
+			farganRequiredRecordNames,
+		)
+	})
+	requiredDecoderControlWithBWERecordNames = sync.OnceValue(func() []string {
+		return sortedRecordNames(
+			pitchDNNRequiredRecordNames,
+			plcRequiredRecordNames,
+			farganRequiredRecordNames,
+			osceLACERequiredRecordNames,
+			osceNoLACERequiredRecordNames,
+			osceBWERequiredRecordNames,
+		)
+	})
+	requiredEncoderControlRecordNames = sync.OnceValue(func() []string {
+		return sortedRecordNames(
+			pitchDNNRequiredRecordNames,
+			dredEncoderRequiredRecordNames,
+		)
+	})
+	requiredStandaloneDREDDecoderRecordNames = sync.OnceValue(func() []string {
+		return sortedRecordNames(dredDecoderRequiredRecordNames)
+	})
 )
 
 // Clone validates data using libopus parse_weights-style framing rules and
@@ -260,23 +269,23 @@ func (b *Blob) ValidateDREDDecoderControl() error {
 // and OSCE_BWE families. Callers must treat the returned slice as read-only.
 func RequiredDecoderControlRecordNames(requireOSCEBWE bool) []string {
 	if requireOSCEBWE {
-		return requiredDecoderControlWithBWERecordNames
+		return requiredDecoderControlWithBWERecordNames()
 	}
-	return requiredDecoderControlCoreRecordNames
+	return requiredDecoderControlCoreRecordNames()
 }
 
 // RequiredEncoderControlRecordNames returns the shared loader-derived record
 // names the libopus encoder path expects from OPUS_SET_DNN_BLOB. Callers must
 // treat the returned slice as read-only.
 func RequiredEncoderControlRecordNames() []string {
-	return requiredEncoderControlRecordNames
+	return requiredEncoderControlRecordNames()
 }
 
 // RequiredDREDDecoderRecordNames returns the shared loader-derived record names
 // for the standalone libopus DRED decoder model family. Callers must treat the
 // returned slice as read-only.
 func RequiredDREDDecoderRecordNames() []string {
-	return requiredStandaloneDREDDecoderRecordNames
+	return requiredStandaloneDREDDecoderRecordNames()
 }
 
 func parse(data []byte) ([]Record, error) {

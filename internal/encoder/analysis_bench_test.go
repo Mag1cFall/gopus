@@ -76,6 +76,7 @@ func benchmarkGemmAccumF32(b *testing.B, rows, cols, stride int, weights []float
 }
 
 func BenchmarkGemmAccumF32Rows24(b *testing.B) {
+	ensureAnalysisMLPWeightCaches()
 	input := make([]float32, layer1.NbInputs)
 	for i := range input {
 		input[i] = 0.02 * float32(i+1)
@@ -84,6 +85,7 @@ func BenchmarkGemmAccumF32Rows24(b *testing.B) {
 }
 
 func BenchmarkGemmAccumF32Rows32(b *testing.B) {
+	ensureAnalysisMLPWeightCaches()
 	input := make([]float32, layer0.NbInputs)
 	for i := range input {
 		input[i] = 0.015 * float32(i+1)

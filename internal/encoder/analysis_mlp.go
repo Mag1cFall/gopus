@@ -1,5 +1,7 @@
 package encoder
 
+import "sync"
+
 // WeightsScale is used to dequantize the 8-bit weights from libopus.
 const WeightsScale = 1.0 / 128.0
 
@@ -119,12 +121,15 @@ func initAnalysisMLPWeightCaches() {
 	layer2.inputWeightsF32 = weightsInt8ToFloat32(layer2.InputWeights)
 }
 
-func init() {
-	initAnalysisMLPWeightCaches()
+var analysisMLPWeightCachesOnce sync.Once
+
+func ensureAnalysisMLPWeightCaches() {
+	analysisMLPWeightCachesOnce.Do(initAnalysisMLPWeightCaches)
 }
 
 // ComputeDense computes the output of a dense layer.
 func (l *AnalysisDenseLayer) ComputeDense(output []float32, input []float32) {
+	ensureAnalysisMLPWeightCaches()
 	stride := l.NbNeurons
 	for i := 0; i < l.NbNeurons; i++ {
 		output[i] = float32(l.Bias[i])
@@ -146,6 +151,7 @@ func (l *AnalysisDenseLayer) ComputeDense(output []float32, input []float32) {
 
 // ComputeGRU computes the state update of a GRU layer.
 func (l *AnalysisGRULayer) ComputeGRU(state []float32, input []float32) {
+	ensureAnalysisMLPWeightCaches()
 	var z [MaxNeurons]float32
 	var r [MaxNeurons]float32
 	var h [MaxNeurons]float32

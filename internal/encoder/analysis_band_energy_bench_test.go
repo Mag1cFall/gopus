@@ -878,6 +878,7 @@ func TestGemmAccumF32MatchesGenericReference(t *testing.T) {
 }
 
 func TestGemmAccumF32Rows24PairMatchesSeparatePasses(t *testing.T) {
+	ensureAnalysisMLPWeightCaches()
 	rng := rand.New(rand.NewSource(29))
 	rows := 24
 	cols := layer1.NbNeurons
@@ -907,6 +908,7 @@ func TestGemmAccumF32Rows24PairMatchesSeparatePasses(t *testing.T) {
 }
 
 func TestGemmAccumF32Rows24TripleMatchesSeparatePasses(t *testing.T) {
+	ensureAnalysisMLPWeightCaches()
 	rng := rand.New(rand.NewSource(31))
 	rows := 24
 	cols := layer1.NbInputs

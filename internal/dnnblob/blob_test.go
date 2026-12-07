@@ -329,7 +329,7 @@ func TestRecordViewsDoNotAllocate(t *testing.T) {
 }
 
 func TestDecoderModels(t *testing.T) {
-	names := append(requiredDecoderControlWithBWERecordNames, RequiredDREDDecoderRecordNames()...)
+	names := append(append([]string(nil), RequiredDecoderControlRecordNames(true)...), RequiredDREDDecoderRecordNames()...)
 	blob, err := Clone(buildManifestTestBlob(names))
 	if err != nil {
 		t.Fatalf("Clone error: %v", err)
